@@ -135,3 +135,28 @@ def test_record_from_stream():
     assert abs(r.shift - 3.8) < 1.0 and r.peak_snr > 10 and r.phase == 'SKS' and r.npts == 220
     phi, dt = surface(r, NoiseModel(1.0, 0.0)).best
     assert abs(phi - 40) < 6 and abs(dt - 1.0) < 0.2
+
+
+def test_level_spread_widens_tails_only():
+    """With a varying noise level large misfits are penalised less; the best fit of one record is unchanged."""
+    from calsplit import NoiseModel, surface
+    r = make_record([(40.0, 1.0)], 100.0, np.random.default_rng(0), noise=0.05, eps=0.2, beta=0.4)
+    a, b = surface(r, NoiseModel(1.0, 0.2)), surface(r, NoiseModel(1.0, 0.2, level_nu=3.0))
+    assert a.best == b.best
+    assert np.ptp(b.loglike) < np.ptp(a.loglike)
+
+
+def test_sensor_direction():
+    """A sensor turned by 8 deg: taken for a second layer if ignored, not if its uncertainty is included."""
+    from calsplit import NoiseModel, Sensor, two_vs_one, station_region, in_station_region
+    from calsplit.sensor import rotate
+    rng = np.random.default_rng(3)
+    recs = [rotate(make_record([(40.0, 1.0)], baz, rng, noise=0.06, eps=0.15, beta=0.4, event_id=k), -8.0)
+            for k, baz in enumerate(np.linspace(5, 355, 24))]
+    m = NoiseModel(1.0, 0.15)
+    assert two_vs_one(recs, m, nflip=10, sensor=Sensor(0, 0))['p_t'] < 0.05
+    free = two_vs_one(recs, m, nflip=10, sensor=Sensor())
+    assert free['p_t'] > 0.05 and abs(free['sensor'][0] - 8.0) < 2.5
+    assert in_station_region(station_region(recs, m, sensor=Sensor(), nboot=100), 40.0, 1.0)
+    known = two_vs_one(recs, m, nflip=10, sensor=Sensor(8.0, 1.0))
+    assert known['p_t'] > 0.05

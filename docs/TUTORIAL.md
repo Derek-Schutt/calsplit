@@ -1,8 +1,8 @@
 # Tutorial
 
 There are two parts. The first uses synthetic records whose answer is known and needs no data. The second downloads SKS
-records from a real station. Run both from the top folder of the repository. They should take well under a minute and
-a few minutes.
+records from a real station. Run both from the top folder of the repository. They should take about a minute and
+about five minutes.
 
 ## Part 1: a synthetic station
 
@@ -14,17 +14,17 @@ signal-generated noise. It first uses one layer and then two. The output is
 ```
 One layer, truth phi = 40, dt = 1.0: 36 records
   noise, SKS: a = 2.26, eps = 0.12
-  strongest record (baz 15): phi = 38 (28, 58), dt = 1.14 (0.64, 1.78), null test p = 3.1e-11
-  station average: phi = 39, dt = 1.03, size of uncertainty = 0.04 s
-  two layers against one: p = 0.89 leaving out earthquakes, p = 0.96 leaving out directions
-  best two layers (top first): 131.25, 0.43, 39.78, 1.45
+  strongest record (baz 15): phi = 38 (30, 54), dt = 1.14 (0.72, 1.66), null test p = 3.5e-07
+  station average: phi = 39, dt = 1.05, size of uncertainty = 0.04 s
+  two layers against one: p = 0.51 leaving out earthquakes, p = 0.63 leaving out directions
+  best two layers (top first): 132.28, 1.00, 39.90, 2.02
   truth inside the 95% region of the station average: True
 Two layers, truth (top) phi = 20, dt = 0.8 and (bottom) phi = 80, dt = 1.0: 36 records
   noise, SKS: a = 2.13, eps = 0.14
-  strongest record (baz 235): phi = 154 (148, 6), dt = 1.56 (0.32, 2.5), null test p = 0.0011
-  station average: phi = 51, dt = 0.86, size of uncertainty = 0.08 s
-  two layers against one: p = 4.2e-07 leaving out earthquakes, p = 8.7e-06 leaving out directions
-  best two layers (top first): 8.72, 0.77, 73.16, 1.19
+  strongest record (baz 235): phi = 154 (148, 176), dt = 1.56 (0.4, 2.5), null test p = 0.0018
+  station average: phi = 51, dt = 0.85, size of uncertainty = 0.06 s
+  two layers against one: p = 5.6e-06 leaving out earthquakes, p = 9.1e-06 leaving out directions
+  best two layers (top first): 6.61, 0.77, 71.89, 1.23
 ```
 
 Reading it from the top:
@@ -36,8 +36,9 @@ Reading it from the top:
 3. **Station average.** For one layer it is close to the truth, with a much smaller uncertainty. For two layers it is a single
    pair of numbers that describes neither layer, and nothing in it warns you. That is why the next step is needed.
 4. **Two layers against one.** For the one-layer station both p values are large, so one layer is enough. The "best two layers"
-   are then meaningless. For the two-layer station both are very small, and the fitted layers are within about 12 degrees and
-   0.2 s of the truth.
+   are then meaningless. For the two-layer station both are very small, and the fitted layers are within about 14 degrees and
+   0.3 s of the truth.
+5. **Sensor direction.** Nothing was said about the sensor, so both tests allowed for a turned one (`Sensor()`).
 
 **Try it:** change the two layers to fast directions that differ by 90 degrees, or use only 10 earthquakes from one side, and
 see when the test stops finding the second layer.
@@ -58,13 +59,13 @@ It then fits the noise, measures the five strongest records, and analyses the st
 ```
 IU.ANMO: 71 of 231 earthquakes kept (signal-to-noise ratio at least 6)
   2016-07-29  baz   296  snr  58.0  phi   108 [2, 0]  dt 0.44 [0.00, 2.50]
-  2015-06-23  baz   306  snr  42.6  phi   144 [132, 10]  dt 0.38 [0.14, 0.78]
-  2016-08-04  baz   303  snr  42.6  phi   140 [132, 158]  dt 0.50 [0.26, 0.80]
+  2015-06-23  baz   306  snr  42.6  phi   144 [132, 8]  dt 0.38 [0.14, 0.78]
+  2016-08-04  baz   303  snr  42.6  phi   140 [132, 160]  dt 0.50 [0.24, 0.82]
   2016-04-13  baz   338  snr  35.8  phi    44 [36, 52]  dt 0.74 [0.54, 0.98]
-  2015-05-30  baz   306  snr  27.5  phi   138 [126, 32]  dt 0.52 [0.04, 2.00]
+  2015-05-30  baz   306  snr  27.5  phi   138 [128, 30]  dt 0.52 [0.06, 1.66]
 10 groups of 20 degrees of backazimuth
-station average: phi = 42, dt = 0.76, size of uncertainty = 0.28 s
-two layers against one: p = 0.888 leaving out earthquakes, p = 0.963 leaving out directions
+station average: phi = 45, dt = 0.80, size of uncertainty = 0.34 s
+two layers against one: p = 0.072 leaving out earthquakes, p = 0.051 leaving out directions
 ```
 
 What to notice:
@@ -72,9 +73,11 @@ What to notice:
 - **The strongest record does not resolve the splitting.** Its range covers all directions and every delay time, so it is close to a
   null. A high signal-to-noise ratio does not guarantee a useful measurement.
 - **The strong records differ.** Three of them, from backazimuths near 305, prefer directions near 140, and one from 338
-  prefers 44. The station average follows the whole set of records, and its uncertainty (0.28 s) reflects the scatter between directions.
-- **Both tests prefer one layer.** This says that two flat layers do not predict these data better. It does not prove
-  that the structure is simple.
+  prefers 44. The station average follows the whole set of records, and its uncertainty (0.34 s) reflects the scatter between directions.
+- **Neither test reaches 0.05, but both come close.** Two layers are not established here. The best pair has nearly perpendicular
+  layers (44 and 137 degrees) whose delays almost cancel, so it is hard to tell from one layer. Such a result calls for
+  more data or other evidence, and not for a two-layer interpretation. With a fixed noise level (`level_nu=np.inf`) the p values are
+  0.91 and 0.96, so the result also depends on how much weight is given to the few records that fit worst.
 
 For another station:
 

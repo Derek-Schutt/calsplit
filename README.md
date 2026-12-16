@@ -2,7 +2,7 @@
 
 Shear-wave splitting of core phases (SKS, SKKS, PKS) with tested uncertainties.
 
-Version 0.1.0. Accompanies a methods paper in preparation by D. L. Schutt.
+Version 0.2.0. Accompanies a methods paper in preparation by D. L. Schutt.
 
 ## Install
     pip install git+https://github.com/Derek-Schutt/calsplit
@@ -26,8 +26,27 @@ with `N_pre` the pre-arrival noise spectrum, `S` the record's signal spectrum, `
 `beta` = 0.4. Small-scale structure affects short periods more than long ones, so the
 signal-generated fraction grows with frequency; `beta` = 0 gives one fraction at all frequencies.
 `a` and `eps` are estimated per station and per phase (`estimate_by_phase`) from the residual of a
-flexible fit (one layer per backazimuth bin). With this noise the weighted transverse energy is a
-log-likelihood with a known scale, giving
+flexible fit (one layer per backazimuth bin).
+
+The noise level of a single record can differ from this. It is allowed to vary by about 30% in amplitude
+(`level_nu` = 3, measured from the leftover energy of 63,000 records), which gives
+
+    ln L = -(level_nu + M) * ln(1 + Q / level_nu)
+
+with `Q` the weighted transverse energy and `M` the number of independent frequencies. `level_nu=np.inf` gives
+the fixed level of version 0.1.0.
+
+**The direction of the sensor** is uncertain too. A turned sensor puts the same leakage on every record, which can
+look like a second layer. `station_region` and `two_vs_one` therefore fit one sensor angle per station, held to what is
+known about it:
+
+| Argument | Meaning |
+|---|---|
+| nothing | not checked. Half of sensors are assumed to be within 3 degrees and 9% to be off by more than 10 |
+| `sensor=Sensor(theta, sd)` | measured. `theta` is the angle to add to the metadata azimuth, clockwise, and `sd` its standard error |
+| `sensor=Sensor(0, 0)` | exact |
+
+This gives
 
 - per-record likelihood surfaces and confidence regions (`surface`),
 - station averages with uncertainties from resampling groups of backazimuth (`station_region`;
@@ -40,7 +59,7 @@ log-likelihood with a known scale, giving
 ## Example
 ```python
 import numpy as np
-from calsplit import estimate_by_phase, surface, station_region
+from calsplit import estimate_by_phase, surface, station_region, Sensor
 from calsplit.synthetic import make_record
 
 rng = np.random.default_rng(0)
@@ -50,7 +69,8 @@ recs = [make_record([(40.0, 1.0)], baz, rng, noise=0.02, eps=0.1, beta=0.4, even
 model = estimate_by_phase(recs)
 one = surface(max(recs, key=lambda r: r.snr), model)
 print(one.best, one.intervals())
-avg = station_region(recs, model)            # resamples 20-degree groups of backazimuth
+avg = station_region(recs, model)            # resamples 20-degree groups of backazimuth; direction not checked
+# avg = station_region(recs, model, sensor=Sensor(2.5, 1.0))     # if the direction has been measured
 print(model, avg)
 ```
 
@@ -69,6 +89,11 @@ check = replicate_check(pairs)              # percent, 95% interval and K for ea
 `K` multiplies all the noise (error bars change by about sqrt(K)). `apply` is True only if there are at
 least 200 pairs and the interval excludes 5%. Then, and only then, use
 `model.calibrated({phase: K})`. Do not carry K from one region to another.
+
+## Changes
+**0.2.0** The noise level varies between records (`level_nu`). The sensor direction has an uncertainty, which is on by
+default in `station_region` and `two_vs_one` (`Sensor`), and `station_surface` is new. Results differ from 0.1.0. To reproduce
+0.1.0 use `estimate_by_phase(recs, level_nu=np.inf)` and `sensor=Sensor(0, 0)`.
 
 ## Tests
     pip install -e .[test]

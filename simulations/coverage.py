@@ -39,11 +39,10 @@ def station(args):
             for i in range(NREC)]
     est, _ = estimate(recs)
     _, nu3, _ = dispersion(recs)
-    v3, _ = estimate(recs, nu=nu3)
     pre = NoiseModel()
-    out = dict(scen=scen, seed=seed, phi0=phi0, dt0=dt0, a=est.a, eps=est.eps, nu3=nu3, a3=v3.a, eps3=v3.eps,
+    out = dict(scen=scen, seed=seed, phi0=phi0, dt0=dt0, a=est.a, eps=est.eps, nu3=nu3,
                snr=[r.snr for r in recs], rec={}, area={}, sta={})
-    cov = {k: [] for k in ['sc_' + v for v in E4_COEF] + ['cs_pre', 'cs_est', 'cs_v3']}
+    cov = {k: [] for k in ['sc_' + v for v in E4_COEF] + ['cs_pre', 'cs_est']}
     area = {k: [] for k in cov}
     nus = {v: [] for v in E4_COEF}
     scs = []
@@ -55,7 +54,7 @@ def station(args):
             nus[v].append(nu[v])
             cov['sc_' + v].append(bool(sc_inside(sr, s, nu[v], phi0, dt0)))
             area['sc_' + v].append(float(np.mean(s.E <= s.E.min() * f_factor(nu[v]))))
-        for k, m in (('cs_pre', pre), ('cs_est', est), ('cs_v3', v3)):
+        for k, m in (('cs_pre', pre), ('cs_est', est)):
             su = surface(r, m, PHI, DT)
             cov[k].append(bool(2 * (su.loglike.max() - ll_at(r, m, phi0, dt0)) <= CRIT))
             area[k].append(float(np.mean(su.region())))
@@ -66,13 +65,9 @@ def station(args):
         S, thr = ws98_stack([s for _, s in scs], nus[v])
         St = sum(float(sr.energy(np.array([[phi0]]), np.array([[dt0]]))[0]) / s.E.min() for sr, s in scs)
         out['sta']['ws98_' + v] = dict(inside=bool(St <= thr), area=float(np.mean(S <= thr)))
-    for k, m, rob in (('cs_prod_pre', pre, False), ('cs_prod_est', est, False), ('cs_robust_est', est, True),
-                      ('cs_v3', v3, False)):
-        su = station_average(recs, m, robust=rob, phi=PHI, dt=DT)
-        if rob:      # fixed nu = 4 (est has no level spread, so ll_at is -Q)
-            lt = -sum((4.0 + m.dof(r)) * np.log1p(-ll_at(r, m, phi0, dt0) / 4.0) for r in recs)
-        else:
-            lt = sum(ll_at(r, m, phi0, dt0) for r in recs)
+    for k, m in (('cs_prod_pre', pre), ('cs_prod_est', est)):
+        su = station_average(recs, m, robust=False, phi=PHI, dt=DT)
+        lt = sum(ll_at(r, m, phi0, dt0) for r in recs)
         out['sta'][k] = dict(inside=bool(2 * (su.loglike.max() - lt) <= CRIT), area=float(np.mean(su.region())),
                              best=su.best)
     return out

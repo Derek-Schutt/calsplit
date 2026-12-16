@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it."
+type: software
+title: "calsplit: shear-wave splitting of core phases with tested uncertainties"
+version: 0.1.0
+date-released: 2026-12-16
+license: MIT
+repository-code: "https://github.com/Derek-Schutt/calsplit"
+authors:
+  - family-names: Schutt
+    given-names: "Derek L."
+    affiliation: "Department of Geosciences, Colorado State University"
+keywords:
+  - seismology
+  - shear-wave splitting
+  - seismic anisotropy
+  - SKS
+  - uncertainty

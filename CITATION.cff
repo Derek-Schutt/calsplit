@@ -9,6 +9,7 @@ repository-code: "https://github.com/Derek-Schutt/calsplit"
 authors:
   - family-names: Schutt
     given-names: "Derek L."
+    orcid: "https://orcid.org/0000-0002-4504-5662"
     affiliation: "Department of Geosciences, Colorado State University"
 keywords:
   - seismology

@@ -6,7 +6,7 @@ from calsplit.synthetic import make_record
 
 def station(layers, seed):
     rng = np.random.default_rng(seed)
-    return [make_record(layers, baz, rng, noise=0.05, eps=0.15, beta=0.4, event_id=k, amp=np.exp(rng.uniform(-0.7, 0.7)))
+    return [make_record(layers, baz, rng, noise=0.05, eps=0.15, beta=0.5, event_id=k, amp=np.exp(rng.uniform(-0.7, 0.7)))
             for k, baz in enumerate(np.arange(5.0, 360.0, 10.0))]
 
 

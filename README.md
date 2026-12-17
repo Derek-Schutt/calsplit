@@ -23,7 +23,7 @@ For each record the transverse noise spectrum is
     N_eff(f) = a * N_pre(f) + eps^2 * (f / f0)^(2 beta) * S(f)
 
 with `N_pre` the pre-arrival noise spectrum, `S` the record's signal spectrum, `f0` = 0.15 Hz and
-`beta` = 0.4. Small-scale structure affects short periods more than long ones, so the
+`beta` = 0.5. Small-scale structure affects short periods more than long ones, so the
 signal-generated fraction grows with frequency; `beta` = 0 gives one fraction at all frequencies.
 `a` and `eps` are estimated per station and per phase (`estimate_by_phase`) from the residual of a
 flexible fit (one layer per backazimuth bin).
@@ -63,7 +63,7 @@ from calsplit import estimate_by_phase, surface, station_region, Sensor
 from calsplit.synthetic import make_record
 
 rng = np.random.default_rng(0)
-recs = [make_record([(40.0, 1.0)], baz, rng, noise=0.02, eps=0.1, beta=0.4, event_id=k,
+recs = [make_record([(40.0, 1.0)], baz, rng, noise=0.02, eps=0.1, beta=0.5, event_id=k,
                     amp=np.exp(rng.uniform(-1, 1)))
         for k, baz in enumerate(np.arange(5, 360, 10.0))]
 model = estimate_by_phase(recs)

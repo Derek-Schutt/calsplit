@@ -8,8 +8,8 @@ Transverse noise power at frequency f for one record:
   eps    fraction of the signal amplitude that reaches the transverse component as energy no
          layered model explains (scattering, small-scale structure): signal-generated noise.
          It is the fraction at the reference frequency f0 (0.15 Hz).
-  beta   the fraction grows with frequency as (f / f0)^beta.  Default 0.4, measured from the
-         residuals of 63,552 records in three regions: the fraction needed roughly doubles
+  beta   the fraction grows with frequency as (f / f0)^beta.  Default 0.5, measured from the
+         residuals of 62,752 records in three regions (0.45-0.56): the fraction needed more than doubles
          between periods over 12 s and under 5 s.  beta = 0 gives one fraction at all frequencies.
 
 a and eps are estimated per station from the residual of a deliberately flexible model, a
@@ -24,7 +24,7 @@ import numpy as np
 from .record import D2R
 
 
-BETA, F0 = 0.4, 0.15
+BETA, F0 = 0.5, 0.15
 LEVEL_NU = 3.0         # spread of the noise level between records: about 30% in amplitude (see estimate)
 
 

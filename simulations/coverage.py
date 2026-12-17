@@ -15,11 +15,11 @@ from calsplit.record import D2R
 from scipy.stats import chi2
 
 SCEN = {'gauss': dict(eps=0.0, win_noise=1.0),
-        'sgn': dict(eps=0.3, beta=0.4, win_noise=1.0),
+        'sgn': dict(eps=0.3, beta=0.5, win_noise=1.0),
         'nonstat': dict(eps=0.0, win_noise=2.0),
-        'both': dict(eps=0.3, beta=0.4, win_noise=1.5),
+        'both': dict(eps=0.3, beta=0.5, win_noise=1.5),
         'varlevel': dict(eps=0.0, noise_tau=0.36),                      # spread measured at real stations
-        'realistic': dict(eps=0.25, beta=0.4, win_noise=1.2, noise_tau=0.36)}
+        'realistic': dict(eps=0.25, beta=0.5, win_noise=1.2, noise_tau=0.36)}
 PHI = (np.arange(180) + 0.5)
 DT = np.linspace(0.0, 3.0, 151)
 NREC = 40

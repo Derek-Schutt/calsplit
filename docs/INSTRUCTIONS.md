@@ -11,7 +11,7 @@ Python 3.9 or later, with NumPy and SciPy. ObsPy is needed only to read real dat
   For another phase give its polarisation with `pol=`, and check the results with care, because the
   package was tested on core phases only.
 - **Window:** 8 s before to 14 s after the pulse. Avoid records in which another phase arrives within 15 s.
-- **Frequency band:** 0.05-0.5 Hz. The growth of signal-generated noise with frequency (`beta` = 0.4) was
+- **Frequency band:** 0.05-0.5 Hz. The growth of signal-generated noise with frequency (`beta` = 0.5) was
   measured in this band. Check it (step 7) if you use a different one.
 - **Noise before the arrival:** 175 s is the default. It must be at least a quarter of the window, and several
   windows are better. It must be filtered in the same way as the data.
